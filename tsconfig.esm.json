@@ -3,8 +3,8 @@
   "compilerOptions": {
     "outDir": "./dist/esm",
     "declarationDir": "./dist/types",
-    "target": "esnext",
     "module": "esnext",
+    "moduleResolution": "bundler",
     "declaration": true
   }
 }

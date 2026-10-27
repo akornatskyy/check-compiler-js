@@ -7,11 +7,12 @@
   "scripts": {
     "build": "tsc && tsc -p tsconfig.esm.json",
     "clean": "rm -rf tsconfig.tsbuildinfo dist *.tgz",
-    "lint": "eslint . --format stylish",
+    "lint": "oxlint",
     "test": "jest"
   },
   "main": "dist/cjs/index.js",
-  "types": "./dist/types/index.d.ts",
+  "module": "dist/esm/index.js",
+  "types": "dist/types/index.d.ts",
   "sideEffects": false,
   "homepage": "https://github.com/akornatskyy/check-compiler-js",
   "bugs": {
@@ -37,26 +38,19 @@
     "!*.tsbuildinfo"
   ],
   "exports": {
-    "import": "./dist/esm/index.js",
-    "require": "./dist/cjs/index.js",
-    "types": "./dist/types/index.d.ts"
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "module": "./dist/esm/index.js",
+      "default": "./dist/cjs/index.js"
+    }
   },
   "devDependencies": {
+    "@swc/jest": "^0.2.39",
     "@types/jest": "^30.0.0",
-    "@types/node": "^26.6.5",
-    "@typescript-eslint/eslint-plugin": "^8.72.0",
-    "@typescript-eslint/parser": "^8.72.0",
-    "eslint": "^9.39.5",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-import-resolver-typescript": "^4.4.5",
-    "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-jest": "^29.17.0",
-    "eslint-plugin-no-null": "^1.0.2",
-    "eslint-plugin-prefer-arrow": "^1.2.3",
-    "eslint-plugin-unicorn": "^62.0.0",
+    "@types/node": "^26.6.11",
     "jest": "^30.5.2",
-    "ts-jest": "^29.4.15",
-    "typescript": "^6.0.2"
+    "oxlint": "^1.95.0",
+    "typescript": "^7.0.2"
   },
   "prettier": {
     "singleQuote": true,
@@ -65,22 +59,11 @@
     "printWidth": 80
   },
   "jest": {
-    "preset": "ts-jest",
-    "testEnvironment": "node",
-    "roots": [
-      "<rootDir>/src"
-    ],
+    "transform": {
+      "^.+\\.ts$": "@swc/jest"
+    },
     "testMatch": [
-      "**/__tests__/**/*.test.ts"
-    ],
-    "collectCoverageFrom": [
-      "src/**/*.ts",
-      "!src/**/__tests__/**",
-      "!src/**/*.d.ts"
-    ],
-    "moduleFileExtensions": [
-      "ts",
-      "js"
+      "<rootDir>/src/**/*.test.ts"
     ]
   }
 }

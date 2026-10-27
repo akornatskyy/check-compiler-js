@@ -6,6 +6,7 @@
     "target": "es2022",
     "module": "CommonJS",
     "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
     "incremental": true,
     "inlineSources": true,
     "noImplicitReturns": true,
@@ -14,5 +15,6 @@
     "sourceMap": true,
     "strict": true,
     "lib": ["ES2022"]
-  }
+  },
+  "include": ["src"]
 }
