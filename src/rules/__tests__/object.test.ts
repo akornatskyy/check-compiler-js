@@ -696,6 +696,27 @@ describe('rule object', () => {
       ]
     `);
   });
+
+  it('max properties 0', () => {
+    const rule: Rule<{}> = {type: 'object', maxProperties: 0};
+
+    expect(cc(rule, {})).toEqual([]);
+    expect(cc(rule, {a: 1})).toHaveLength(1);
+  });
+
+  it('array is not an object', () => {
+    expect(cc({type: 'object'} as Rule<{}>, [])).toHaveLength(1);
+  });
+
+  it('slash in pattern', () => {
+    const rule: Rule<Labels> = {
+      type: 'object',
+      patternProperties: {'a/b': {type: 'string'}},
+    };
+
+    expect(cc(rule, {'a/b': ''})).toEqual([]);
+    expect(cc(rule, {'a/b': 1})).toHaveLength(1);
+  });
 });
 
 type Labels = {[key: string]: unknown}; // & {x2: string};

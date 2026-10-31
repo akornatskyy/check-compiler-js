@@ -27,19 +27,20 @@ export class DefaultBuilder implements Builder {
   build<T>(rule: Rule<T>, location?: string): string {
     const b = this.rules[rule.type];
     if (b === undefined) {
-      return '';
+      throw new Error(`Unknown "${rule.type}" rule type.`);
     }
 
     if (location !== undefined) {
       this.locations.push(join(location, this.locations.at(-1)));
     }
 
-    const src = b.build(this, rule, location);
-    if (location !== undefined) {
-      this.locations.pop();
+    try {
+      return b.build(this, rule, location);
+    } finally {
+      if (location !== undefined) {
+        this.locations.pop();
+      }
     }
-
-    return src;
   }
 
   addViolation(violation: Violation): string {

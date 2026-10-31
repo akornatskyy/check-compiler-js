@@ -25,7 +25,7 @@ export function buildRuleObject<T>(builder: Builder, rule: Rule<T>): string {
 
   src.push(`
       const __o = value;
-      if (typeof value !== "object") {
+      if (typeof value !== "object" || Array.isArray(value)) {
         ${builder.addViolation(
           nullable
             ? {
@@ -41,22 +41,12 @@ export function buildRuleObject<T>(builder: Builder, rule: Rule<T>): string {
         )}
       }
       else {`);
-  if (properties) {
-    const keys = Object.keys(properties);
-    if (keys.length > 0) {
-      src.push(`
-        const {${keys
-          .map((name) => (isReserved(name) ? `${name}: _${name}` : name))
-          .join(', ')}} = __o;`);
-    }
-  }
-
   if (required && required.length > 0) {
     src.push(`
         let ok = true;`);
     for (const r of required) {
       const location = String(r);
-      const name = prefixIfReserved(location);
+      const name = `__o[${JSON.stringify(location)}]`;
       src.push(`
         if (${name} === undefined) {
           ok = false;
@@ -79,10 +69,10 @@ export function buildRuleObject<T>(builder: Builder, rule: Rule<T>): string {
       const inner = builder.build(value as Rule<unknown>, name);
       if (inner) {
         src.push(`
-  { /* ${name} */
-    const value = ${prefixIfReserved(name)};`);
+  {
+    const value = __o[${JSON.stringify(name)}];`);
 
-        const optional = !required || !(name in required);
+        const optional = !required || !required.includes(name as never);
         if (optional) {
           src.push(`
     if (value !== undefined) {
@@ -97,7 +87,7 @@ export function buildRuleObject<T>(builder: Builder, rule: Rule<T>): string {
         }
 
         src.push(`
-  } /* ${name} */`);
+  }`);
       }
     }
   }
@@ -122,10 +112,10 @@ export function buildRuleObject<T>(builder: Builder, rule: Rule<T>): string {
 
   const {patternProperties, additionalProperties} = rule;
   if (
-    minProperties ||
-    maxProperties ||
+    minProperties !== undefined ||
+    maxProperties !== undefined ||
     patternProperties ||
-    additionalProperties == false
+    additionalProperties === false
   ) {
     src.push(`
   const __keys = Object.keys(value);`);
@@ -189,7 +179,7 @@ export function buildRuleObject<T>(builder: Builder, rule: Rule<T>): string {
       `);
       for (const [pattern, value] of Object.entries(patternProperties)) {
         src.push(`
-        if (/${pattern}/.test(__k)) {
+        if (${new RegExp(pattern)}.test(__k)) {
           const value = __o[__k];
           ${builder.build(value as Rule<unknown>, '`[${JSON.stringify(__k)}]`')}
 
@@ -240,11 +230,3 @@ export const objectRuleBuilder: RuleBuilder = {
   types: ['object'],
   build: buildRuleObject,
 };
-
-function isReserved(name: string) {
-  return name === 'in' || name === 'value';
-}
-
-function prefixIfReserved(name: string) {
-  return isReserved(name) ? '_' + name : name;
-}
