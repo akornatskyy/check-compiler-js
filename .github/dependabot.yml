@@ -3,15 +3,14 @@ updates:
   - package-ecosystem: github-actions
     directory: '/'
     schedule:
-      interval: daily
+      interval: weekly
     commit-message:
       prefix: chore
       include: scope
   - package-ecosystem: npm
     directory: '/'
     schedule:
-      interval: daily
-    open-pull-requests-limit: 15
+      interval: weekly
     commit-message:
       prefix: fix
       prefix-development: chore
