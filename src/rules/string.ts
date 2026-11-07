@@ -1,4 +1,4 @@
-import {type Builder, type RuleBuilder} from '../builder';
+import {assertNumber, type Builder, type RuleBuilder} from '../builder';
 import {type Rule} from '../types';
 
 export function buildRuleString<T>(builder: Builder, rule: Rule<T>): string {
@@ -7,6 +7,8 @@ export function buildRuleString<T>(builder: Builder, rule: Rule<T>): string {
   }
 
   const {min, max, pattern, nullable, messages} = rule;
+  assertNumber('min', min);
+  assertNumber('max', max);
   const src: string[] = [];
   if (nullable) {
     src.push(`
@@ -117,6 +119,10 @@ export function buildRuleString<T>(builder: Builder, rule: Rule<T>): string {
   }
 
   if (pattern) {
+    if (RE_STATEFUL_FLAGS.test(pattern.flags)) {
+      throw new Error('String pattern cannot use g or y flags.');
+    }
+
     src.push(`
       else if (!${pattern}.test(value)) {
         ${builder.addViolation({
@@ -133,6 +139,8 @@ export function buildRuleString<T>(builder: Builder, rule: Rule<T>): string {
 
   return src.join('');
 }
+
+const RE_STATEFUL_FLAGS = /[gy]/;
 
 export const stringRuleBuilder: RuleBuilder = {
   types: ['string'],

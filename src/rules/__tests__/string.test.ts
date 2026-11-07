@@ -333,6 +333,62 @@ describe('rule string', () => {
       ]
     `);
   });
+
+  it('rejects pattern with g or y flag', () => {
+    expect(() =>
+      cc({type: 'string', pattern: /^a/g} as Rule<string>, ''),
+    ).toThrow(/g or y/);
+    expect(() =>
+      cc({type: 'string', pattern: /^a/y} as Rule<string>, ''),
+    ).toThrow(/g or y/);
+    expect(cc({type: 'string', pattern: /^a/i} as Rule<string>, 'A')).toEqual(
+      [],
+    );
+  });
+
+  it('rejects non-numeric limits', () => {
+    for (const bad of ['x', Number.NaN, Infinity]) {
+      expect(() =>
+        cc({type: 'string', min: bad} as unknown as Rule<string>, ''),
+      ).toThrow(/Invalid min/);
+      expect(() =>
+        cc({type: 'string', max: bad} as unknown as Rule<string>, ''),
+      ).toThrow(/Invalid max/);
+    }
+  });
+
+  it('min 0 allows empty', () => {
+    const rule: Rule<string> = {type: 'string', min: 0};
+
+    expect(cc(rule, '')).toEqual([]);
+  });
+
+  it('min 0 max 3 range', () => {
+    const rule: Rule<string> = {type: 'string', min: 0, max: 3};
+
+    expect(cc(rule, '')).toEqual([]);
+    expect(cc(rule, 'abcd')).toHaveLength(1);
+  });
+
+  it('nullable with range', () => {
+    const rule: Rule<string | null> = {
+      type: 'string',
+      nullable: true,
+      min: 2,
+      max: 4,
+    };
+
+    expect(cc(rule, null)).toEqual([]);
+    expect(cc(rule, undefined)).toEqual([]);
+    expect(cc(rule, 'a')[0].reason).toBe('string range');
+  });
+
+  it('pattern skipped when length fails', () => {
+    const rule: Rule<string> = {type: 'string', max: 2, pattern: /^\d+$/};
+
+    expect(cc(rule, 'abc').map((v) => v.reason)).toEqual(['string max']);
+    expect(cc(rule, 'ab').map((v) => v.reason)).toEqual(['string pattern']);
+  });
 });
 
 function cc<T>(rule: Rule<T>, input: unknown) {

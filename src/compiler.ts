@@ -8,7 +8,6 @@ export class Compiler {
 
   compile<T>(rule: Rule<T>, location?: string): Check<T> {
     const src = this.builder.build(rule, location);
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval
     return new Function('value', 'errors', src) as Check<T>;
   }
 }

@@ -717,6 +717,63 @@ describe('rule object', () => {
     expect(cc(rule, {'a/b': ''})).toEqual([]);
     expect(cc(rule, {'a/b': 1})).toHaveLength(1);
   });
+
+  it('rejects non-numeric property limits', () => {
+    for (const bad of ['x', Number.NaN, Infinity]) {
+      expect(() =>
+        cc({type: 'object', minProperties: bad} as unknown as Rule<{}>, {}),
+      ).toThrow(/Invalid/);
+      expect(() =>
+        cc({type: 'object', maxProperties: bad} as unknown as Rule<{}>, {}),
+      ).toThrow(/Invalid/);
+    }
+  });
+
+  it('first matching pattern wins', () => {
+    const rule: Rule<Labels> = {
+      type: 'object',
+      patternProperties: {'^a': {type: 'string'}, '^ab': {type: 'number'}},
+    };
+
+    expect(cc(rule, {ab: 's'})).toEqual([]);
+    expect(cc(rule, {ab: 1})).toHaveLength(1);
+  });
+
+  it('declared properties skip additional check', () => {
+    const rule: Rule<{a?: string} & Labels> = {
+      type: 'object',
+      properties: {a: {type: 'string'}},
+      patternProperties: {'^s': {type: 'string'}},
+      additionalProperties: false,
+    };
+
+    expect(cc(rule, {a: 'x', s1: 'y'})).toEqual([]);
+    expect(cc(rule, {a: 'x', z: 'y'})).toHaveLength(1);
+  });
+
+  it('required with min/max properties', () => {
+    const rule: Rule<{a: string} & Labels> = {
+      type: 'object',
+      properties: {a: {type: 'string'}},
+      required: ['a'],
+      minProperties: 2,
+      maxProperties: 3,
+    };
+
+    expect(cc(rule, {a: 'x', b: 1})).toEqual([]);
+    expect(cc(rule, {a: 'x'})[0].reason).toBe('pattern object min properties');
+    expect(cc(rule, {})[0].reason).toBe('required');
+  });
+
+  it('special characters in property names', () => {
+    const rule: Rule<{'${x}'?: string; 'a"b'?: string}> = {
+      type: 'object',
+      properties: {'${x}': {type: 'string'}, 'a"b': {type: 'string'}},
+    };
+
+    expect(cc(rule, {'${x}': 1})[0].location).toBe('${x}');
+    expect(cc(rule, {'a"b': 1})[0].location).toBe('a"b');
+  });
 });
 
 type Labels = {[key: string]: unknown}; // & {x2: string};

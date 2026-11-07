@@ -273,6 +273,57 @@ describe('rule number', () => {
       ]
     `);
   });
+
+  it('rejects Infinity', () => {
+    const rule: Rule<number> = {type: 'number'};
+
+    expect(cc(rule, Infinity)).toHaveLength(1);
+    expect(cc(rule, -Infinity)).toHaveLength(1);
+    expect(cc({type: 'integer'} as Rule<number>, Infinity)).toHaveLength(1);
+  });
+
+  it('rejects non-numeric limits', () => {
+    for (const bad of ['0) || evil() || (', Number.NaN, Infinity]) {
+      expect(() =>
+        cc({type: 'number', max: bad} as unknown as Rule<number>, 1),
+      ).toThrow(/max/);
+      expect(() =>
+        cc({type: 'number', min: bad} as unknown as Rule<number>, 1),
+      ).toThrow(/min/);
+    }
+  });
+
+  it('integer with range', () => {
+    const rule: Rule<number> = {type: 'integer', min: 1, max: 5};
+
+    expect(cc(rule, 3)).toEqual([]);
+    expect(cc(rule, 1.5)[0].reason).toBe('integer');
+    expect(cc(rule, 6)[0].reason).toBe('number range');
+  });
+
+  it('min equals max', () => {
+    const rule: Rule<number> = {type: 'number', min: 2, max: 2};
+
+    expect(cc(rule, 2)).toEqual([]);
+    expect(cc(rule, 3)[0].reason).toBe('number range');
+  });
+
+  it('nullable with range', () => {
+    const rule: Rule<number | null> = {
+      type: 'number',
+      nullable: true,
+      min: 1,
+      max: 3,
+    };
+
+    expect(cc(rule, null)).toEqual([]);
+    expect(cc(rule, 0)[0].reason).toBe('number range');
+  });
+
+  it('positive accepts zero', () => {
+    expect(cc<number>({type: 'number', min: 0}, 0)).toEqual([]);
+    expect(cc<number>({type: 'number', min: 0}, -0)).toEqual([]);
+  });
 });
 
 function cc<T>(rule: Rule<T>, input: unknown) {

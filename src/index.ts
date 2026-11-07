@@ -7,8 +7,8 @@ import {objectRuleBuilder} from './rules/object';
 import {stringRuleBuilder} from './rules/string';
 import {type Rule} from './types';
 
-export {Check} from './compiler';
-export {Rule, Violation} from './types';
+export type {Check} from './compiler';
+export type {Rule, Violation} from './types';
 
 const COMPILER = new Compiler(
   new DefaultBuilder([

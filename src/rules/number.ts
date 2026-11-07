@@ -1,4 +1,4 @@
-import {type Builder, type RuleBuilder} from '../builder';
+import {assertNumber, type Builder, type RuleBuilder} from '../builder';
 import {type Rule} from '../types';
 
 export function buildRuleNumber<T>(builder: Builder, rule: Rule<T>): string {
@@ -7,6 +7,8 @@ export function buildRuleNumber<T>(builder: Builder, rule: Rule<T>): string {
   }
 
   const {min, max, nullable, messages} = rule;
+  assertNumber('min', min);
+  assertNumber('max', max);
   const src: string[] = [];
   if (nullable) {
     src.push(`
@@ -24,7 +26,7 @@ export function buildRuleNumber<T>(builder: Builder, rule: Rule<T>): string {
   }
 
   src.push(`
-      if (typeof value !== "number" || isNaN(value)) {
+      if (typeof value !== "number" || !Number.isFinite(value)) {
         ${builder.addViolation(
           nullable
             ? {

@@ -5,6 +5,12 @@ export interface RuleBuilder {
   build<T>(builder: Builder, rule: Rule<T>, location?: string): string;
 }
 
+export function assertNumber(name: string, v: unknown): void {
+  if (v !== undefined && !Number.isFinite(v)) {
+    throw new Error(`Invalid ${name}: expected a finite number.`);
+  }
+}
+
 export interface Builder {
   readonly locations: string[];
   build<T>(rule: Rule<T>, location?: string): string;
@@ -56,7 +62,7 @@ export class DefaultBuilder implements Builder {
             location.startsWith('`') ? location : JSON.stringify(location)
           }, `
         : ''
-    }message: ${JSON.stringify(message)}, reason: "${reason}"${
+    }message: ${JSON.stringify(message)}, reason: ${JSON.stringify(reason)}${
       args ? `, args: ${JSON.stringify(args)}` : ''
     }});`;
   }

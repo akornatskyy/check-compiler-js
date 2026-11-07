@@ -349,6 +349,67 @@ describe('rule array', () => {
       ]
     `);
   });
+
+  it('rejects non-numeric limits', () => {
+    const items = {type: 'number'};
+    for (const bad of ['x', Number.NaN, Infinity]) {
+      expect(() =>
+        cc({type: 'array', items, min: bad} as unknown as Rule<number[]>, []),
+      ).toThrow(/Invalid min/);
+      expect(() =>
+        cc({type: 'array', items, max: bad} as unknown as Rule<number[]>, []),
+      ).toThrow(/Invalid max/);
+    }
+  });
+
+  it('min 0 allows empty', () => {
+    expect(
+      cc<number[]>({type: 'array', items: {type: 'number'}, min: 0}, []),
+    ).toEqual([]);
+  });
+
+  it('no items accepts anything', () => {
+    expect(cc({type: 'array'} as Rule<unknown[]>, [1, 'a', null])).toEqual([]);
+  });
+
+  it('nullable with items', () => {
+    const rule: Rule<number[] | null> = {
+      type: 'array',
+      nullable: true,
+      items: {type: 'number'},
+    };
+
+    expect(cc(rule, null)).toEqual([]);
+    expect(cc(rule, ['a'])[0].location).toBe('[0]');
+  });
+
+  it('length violation skips items', () => {
+    const rule: Rule<number[]> = {
+      type: 'array',
+      max: 1,
+      items: {type: 'number'},
+    };
+
+    expect(cc(rule, ['a', 'b']).map((v) => v.reason)).toEqual(['array max']);
+  });
+
+  it('nested array locations', () => {
+    const rule: Rule<number[][]> = {
+      type: 'array',
+      items: {type: 'array', items: {type: 'number'}},
+    };
+
+    expect(cc(rule, [[1], [1, 'x']])[0].location).toBe('[1][1]');
+  });
+
+  it('object items locations', () => {
+    const rule: Rule<{a: number}[]> = {
+      type: 'array',
+      items: {type: 'object', properties: {a: {type: 'number'}}, required: []},
+    };
+
+    expect(cc(rule, [{a: 1}, {a: 'x'}])[0].location).toBe('[1].a');
+  });
 });
 
 function cc<T>(rule: Rule<T>, input: unknown) {

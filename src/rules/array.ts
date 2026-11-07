@@ -1,4 +1,4 @@
-import {type Builder, type RuleBuilder} from '../builder';
+import {assertNumber, type Builder, type RuleBuilder} from '../builder';
 import {type Rule} from '../types';
 
 export function buildRuleArray<T>(builder: Builder, rule: Rule<T>): string {
@@ -7,6 +7,8 @@ export function buildRuleArray<T>(builder: Builder, rule: Rule<T>): string {
   }
 
   const {min, max, items, nullable, messages} = rule;
+  assertNumber('min', min);
+  assertNumber('max', max);
   const src: string[] = [];
   if (nullable) {
     src.push(`
@@ -100,7 +102,7 @@ export function buildRuleArray<T>(builder: Builder, rule: Rule<T>): string {
     }
   } else if (max !== undefined) {
     if (max < 0) {
-      throw new Error('Negative max string length.');
+      throw new Error('Negative max array length.');
     }
 
     src.push(`

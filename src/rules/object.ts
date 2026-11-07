@@ -1,4 +1,4 @@
-import {type Builder, type RuleBuilder} from '../builder';
+import {assertNumber, type Builder, type RuleBuilder} from '../builder';
 import {type Rule} from '../types';
 
 export function buildRuleObject<T>(builder: Builder, rule: Rule<T>): string {
@@ -92,12 +92,14 @@ export function buildRuleObject<T>(builder: Builder, rule: Rule<T>): string {
     }
   }
 
-  const {minProperties} = rule;
+  const {minProperties, maxProperties} = rule;
+  assertNumber('minProperties', minProperties);
+  assertNumber('maxProperties', maxProperties);
+
   if (minProperties !== undefined && minProperties < 0) {
     throw new Error('Negative object min properties.');
   }
 
-  const {maxProperties} = rule;
   if (maxProperties !== undefined && maxProperties < 0) {
     throw new Error('Negative object max properties.');
   }
@@ -107,7 +109,7 @@ export function buildRuleObject<T>(builder: Builder, rule: Rule<T>): string {
     maxProperties !== undefined &&
     minProperties > maxProperties
   ) {
-    throw new Error('Object min properties is greater max.');
+    throw new Error('Object min properties is greater than max.');
   }
 
   const {patternProperties, additionalProperties} = rule;
@@ -164,9 +166,7 @@ export function buildRuleObject<T>(builder: Builder, rule: Rule<T>): string {
       const keys = Object.keys(properties);
       if (keys.length > 0) {
         src.push(`
-        if (${Object.keys(properties)
-          .map((p) => `__k === ${JSON.stringify(p)}`)
-          .join(' || ')}) {
+        if (${keys.map((p) => `__k === ${JSON.stringify(p)}`).join(' || ')}) {
             continue;
         }
         `);
