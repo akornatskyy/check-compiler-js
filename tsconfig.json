@@ -5,7 +5,6 @@
     "types": ["node", "jest"],
     "target": "es2022",
     "module": "CommonJS",
-    "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "incremental": true,
     "inlineSources": true,
