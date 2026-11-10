@@ -30,7 +30,7 @@
     "validation"
   ],
   "engines": {
-    "node": ">=16.0.0"
+    "node": ">=18"
   },
   "files": [
     "dist",
@@ -47,10 +47,10 @@
   "devDependencies": {
     "@swc/jest": "^0.2.39",
     "@types/jest": "^30.0.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "jest": "^30.5.2",
-    "oxlint": "^1.95.0",
-    "typescript": "^7.0.2"
+    "oxlint": "^1.98.0",
+    "typescript": "^7.1.2"
   },
   "prettier": {
     "singleQuote": true,
